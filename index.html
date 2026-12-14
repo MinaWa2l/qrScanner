@@ -809,7 +809,7 @@ async function onScan(code, isForgot) {
   var session = document.getElementById('sessionSelect').value;
   var cohort = document.getElementById('cohortSelect').value;
   updateItemStatus(code, '⌛', 'syncing');
-  const result = await submit({ action: 'qrMark', cohort: cohort, code: code, session: session, forgotCard: false });
+  const result = await submit({ action: 'qrMark', key: 'qr_scan_2026', cohort: cohort, code: code, session: session, forgotCard: false });
   showResult(code, result);
 }
 
@@ -817,7 +817,7 @@ async function onManualName(name, isForgot) {
   var session = document.getElementById('sessionSelect').value;
   var cohort = document.getElementById('cohortSelect').value;
   updateItemStatus(name, '⌛', 'syncing');
-  const result = await submit({ action: 'qrMark', cohort: cohort, name: name, session: session, forgotCard: isForgot });
+  const result = await submit({ action: 'qrMark', key: 'qr_scan_2026', cohort: cohort, name: name, session: session, forgotCard: isForgot });
   showResult(name, result);
 }
 
