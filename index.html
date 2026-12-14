@@ -302,11 +302,16 @@
       <div class="hint">Tap “Start camera”, then point it at a QR code.</div>
     </div>
 
-    <div class="row">
+   <div class="row">
+      <select id="cohortSelect">
+        <option value="2024S">تالتة 1</option>
+        <option value="2021S">سادسة</option>
+      </select>
       <select id="sessionSelect">
         <option value="قداس">قداس</option>
         <option value="ألحان">ألحان</option>
         <option value="عشية">عشية</option>
+        <option value="تسبحة">تسبحة</option>
       </select>
     </div>
 
@@ -716,7 +721,19 @@ try{if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){na
 </script>
 
 <script>
-const API_URL = 'https://script.google.com/macros/s/AKfycbwAE_xO0K_z96yolnu9udi0BytNq_4yRn3z-sUgdmtS1QjtLH21Hw5TwbUJERRrpINSYw/exec';
+const API_URL = 'https://tasmee3-api.minawa2l.workers.dev';
+
+// Auto-load any new classes you add from the admin panel
+fetch(API_URL + '?action=cohorts')
+  .then(r => r.json())
+  .then(d => {
+    if (d && d.ok && Array.isArray(d.cohorts) && d.cohorts.length) {
+      const sel = document.getElementById('cohortSelect');
+      const keep = sel.value;
+      sel.replaceChildren(...d.cohorts.map(c => new Option(c.label, c.key)));
+      if (d.cohorts.some(c => c.key === keep)) sel.value = keep;
+    }
+  }).catch(() => {});
 
 function getQueue() {
   try { return JSON.parse(localStorage.getItem('attQueue') || '[]'); }
@@ -790,15 +807,17 @@ window.addEventListener('load', flushQueue);
 
 async function onScan(code, isForgot) {
   var session = document.getElementById('sessionSelect').value;
+  var cohort = document.getElementById('cohortSelect').value;
   updateItemStatus(code, '⌛', 'syncing');
-  const result = await submit({ code: code, session: session, forgotCard: false });
+  const result = await submit({ action: 'qrMark', cohort: cohort, code: code, session: session, forgotCard: false });
   showResult(code, result);
 }
 
 async function onManualName(name, isForgot) {
   var session = document.getElementById('sessionSelect').value;
+  var cohort = document.getElementById('cohortSelect').value;
   updateItemStatus(name, '⌛', 'syncing');
-  const result = await submit({ name: name, session: session, forgotCard: isForgot });
+  const result = await submit({ action: 'qrMark', cohort: cohort, name: name, session: session, forgotCard: isForgot });
   showResult(name, result);
 }
 
